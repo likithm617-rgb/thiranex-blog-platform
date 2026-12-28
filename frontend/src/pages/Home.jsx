@@ -15,6 +15,7 @@ export default function Home() {
   const [tagsInput, setTagsInput] = useState("");
   const [body, setBody] = useState("");
   const [creating, setCreating] = useState(false);
+  const [reload, setReload] = useState(0);
 
   async function loadPosts(nextPage = page) {
     setLoading(true);
@@ -38,7 +39,7 @@ export default function Home() {
 
   useEffect(() => {
     loadPosts(page);
-  }, [page, tag]);
+  }, [page, tag, reload]);
 
   async function handleSearch(e) {
     e.preventDefault();
@@ -74,7 +75,7 @@ export default function Home() {
         <input type="text" placeholder="Filter tag..." value={tag} onChange={(e) => setTag(e.target.value)} style={{ width: 150 }} />
         <button type="submit">Search</button>
         {(query || tag) && (
-          <button type="button" onClick={() => { setQuery(""); setTag(""); setPage(1); }}>Clear</button>
+          <button type="button" onClick={() => { setQuery(""); setTag(""); setPage(1); setReload((n) => n + 1); }}>Clear</button>
         )}
       </form>
 

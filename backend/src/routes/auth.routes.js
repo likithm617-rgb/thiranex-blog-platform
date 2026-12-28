@@ -3,6 +3,7 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 const requireAuth = require("../middleware/auth");
+const wrap = require("../middleware/asyncHandler");
 
 const router = express.Router();
 
@@ -81,10 +82,10 @@ router.post("/logout", (req, res) => {
   return res.json({ ok: true });
 });
 
-router.get("/me", requireAuth, async (req, res) => {
+router.get("/me", requireAuth, wrap(async (req, res) => {
   const user = await User.findById(req.user.id).select("username email createdAt");
   if (!user) return res.status(404).json({ error: "User not found" });
   return res.json({ user });
-});
+}));
 
 module.exports = router;

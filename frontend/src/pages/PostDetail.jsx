@@ -26,7 +26,7 @@ export default function PostDetail() {
       try {
         const [postRes, commentsRes] = await Promise.all([
           api.get(`/posts/${id}`),
-          api.get(`/comments/post/${id}`).catch(() => ({ data: { comments: [] } })),
+          api.get(`/posts/${id}/comments`).catch(() => ({ data: { comments: [] } })),
         ]);
         if (!active) return;
         const p = postRes.data.post ?? postRes.data;
@@ -50,7 +50,7 @@ export default function PostDetail() {
     e.preventDefault();
     setError("");
     try {
-      const { data } = await api.patch(`/posts/${id}`, { title, body });
+      const { data } = await api.put(`/posts/${id}`, { title, body });
       setPost(data.post ?? data);
       setEditingPost(false);
     } catch (err) {
@@ -71,9 +71,9 @@ export default function PostDetail() {
     e.preventDefault();
     setError("");
     try {
-      const { data } = await api.post(`/comments/post/${id}`, { content });
+      const { data } = await api.post(`/posts/${id}/comments`, { content });
       const created = data.comment ?? data;
-      setComments((prev) => [created, ...prev]);
+      setComments((prev) => [...prev, created]);
       setContent("");
     } catch (err) {
       setError(err.response?.data?.error || "Failed to add comment");
@@ -83,7 +83,7 @@ export default function PostDetail() {
   async function handleSaveComment(commentId) {
     setError("");
     try {
-      const { data } = await api.patch(`/comments/${commentId}`, { content: editingCommentText });
+      const { data } = await api.put(`/comments/${commentId}`, { content: editingCommentText });
       const updated = data.comment ?? data;
       setComments((prev) => prev.map((c) => (c._id === commentId ? updated : c)));
       setEditingCommentId(null);
